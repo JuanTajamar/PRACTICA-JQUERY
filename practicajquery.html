@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>PRACTICA JQUERY</h1>
+    <form>
+        <select id="selectCurso"></select>
+    </form>
+    <div id="cajaDetails"></div>
+    <ul id="cajaLista"></ul>
+    <script src="js/jquery-3.7.1.js" ></script>
+    <script>
+        let urlCursos = "https://apiejemplos.azurewebsites.net/"
+        $(document).ready(function(){
+
+            loadCursos()
+
+            $("#selectCurso").change(function(){
+                var html = "";
+                var alumnos = $(this).val()
+                var requestAlumnos = "/api/Alumnos/FiltrarCurso/" + alumnos
+
+                $.getJSON(urlCursos + requestAlumnos, function(data){
+                    $.each(data, function(index, alumno){
+                        var lista = $("<li>", {"text": alumno.nombre + " " + alumno.apellidos})
+                        var boton = $("<button>", {"text":"Detalles", "value":alumno.idAlumno})
+                        lista.append(boton)
+                        $("#cajaLista").append(lista)
+
+                    boton.click(function(){
+                            var requestAlumnoDetails = "api/alumnos/findalumno/" + alumno.idAlumno
+                            $.ajax({
+                                url: urlCursos + requestAlumnoDetails,
+                                type: "GET",
+                                success: function(data){
+                                    var html = "";
+                                    html += "<h1>" + data.nombre + " " + data.apellidos + "</h1>"
+                                    html += "<h2> Id Alumno" + data.idAlumno + "</h2>"
+                                    html += "<img src='" + data.imagen + "'/>"
+                                    $("#cajaDetails").html(html)
+                                }
+                            })
+                        })
+                    })  
+                })
+            })
+
+            
+        })
+
+        function loadCursos(){
+            var requestCurso = "api/alumnos/cursos"
+            $.getJSON(urlCursos + requestCurso, function(data){
+                $.each(data, function(index, curso){
+                    var option = $("<option>", {"text": curso, "value": curso})
+                        $("#selectCurso").append(option)
+                })
+            })
+        }
+
+        
+    </script>
+</body>
+</html>
